@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "ProfectA_DigitalChess/1.0.0": {
+        "runtime": {
+          "ProfectA_DigitalChess.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ProfectA_DigitalChess/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

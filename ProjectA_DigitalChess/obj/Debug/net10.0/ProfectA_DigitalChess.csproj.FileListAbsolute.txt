@@ -1,0 +1,15 @@
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\bin\Debug\net10.0\ProfectA_DigitalChess.exe
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\bin\Debug\net10.0\ProfectA_DigitalChess.deps.json
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\bin\Debug\net10.0\ProfectA_DigitalChess.runtimeconfig.json
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\bin\Debug\net10.0\ProfectA_DigitalChess.dll
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\bin\Debug\net10.0\ProfectA_DigitalChess.pdb
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.AssemblyInfoInputs.cache
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.AssemblyInfo.cs
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.csproj.CoreCompileInputs.cache
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.dll
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\refint\ProfectA_DigitalChess.dll
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.pdb
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA_DigitalChess.genruntimeconfig.cache
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ref\ProfectA_DigitalChess.dll
+C:\Users\andre\source\repos\ProfectA_DigitalChess\ProfectA_DigitalChess\obj\Debug\net10.0\ProfectA.64447D1C.Up2Date

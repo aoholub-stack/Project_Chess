@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ProfectA_DigitalChess/ProjectA_DigitalChess.csproj" />
+  <Project Path="TestChess/TestChess.csproj" Id="edf57323-2eca-455b-833e-55095316848d" />
+</Solution>
