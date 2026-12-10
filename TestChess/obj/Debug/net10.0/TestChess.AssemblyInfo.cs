@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TestChess")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5ca340a024a635ee9c6ece2d02d37a66fd6021c3")]
 [assembly: System.Reflection.AssemblyProductAttribute("TestChess")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TestChess")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
