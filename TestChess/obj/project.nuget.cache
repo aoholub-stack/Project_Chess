@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ykffC/o+3Dc=",
+  "dgSpecHash": "Fbs+DpsQ24U=",
   "success": true,
-  "projectFilePath": "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\TestChess\\TestChess.csproj",
+  "projectFilePath": "C:\\Users\\andre\\source\\repos\\DigitalChess\\TestChess\\TestChess.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\andre\\.nuget\\packages\\microsoft.applicationinsights\\2.23.0\\microsoft.applicationinsights.2.23.0.nupkg.sha512",
     "C:\\Users\\andre\\.nuget\\packages\\microsoft.codecoverage\\18.0.1\\microsoft.codecoverage.18.0.1.nupkg.sha512",

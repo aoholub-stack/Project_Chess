@@ -1075,14 +1075,14 @@
           }
         }
       },
-      "ProjectA_DigitalChess/1.0.0": {
+      "DigitalChess/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "compile": {
-          "bin/placeholder/ProjectA_DigitalChess.dll": {}
+          "bin/placeholder/DigitalChess.dll": {}
         },
         "runtime": {
-          "bin/placeholder/ProjectA_DigitalChess.dll": {}
+          "bin/placeholder/DigitalChess.dll": {}
         }
       }
     }
@@ -2278,16 +2278,16 @@
         "packageIcon.png"
       ]
     },
-    "ProjectA_DigitalChess/1.0.0": {
+    "DigitalChess/1.0.0": {
       "type": "project",
-      "path": "../ProfectA_DigitalChess/ProjectA_DigitalChess.csproj",
-      "msbuildProject": "../ProfectA_DigitalChess/ProjectA_DigitalChess.csproj"
+      "path": "../DigitalChess/DigitalChess.csproj",
+      "msbuildProject": "../DigitalChess/DigitalChess.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "MSTest >= 4.0.2",
-      "ProjectA_DigitalChess >= 1.0.0"
+      "DigitalChess >= 1.0.0",
+      "MSTest >= 4.0.2"
     ]
   },
   "packageFolders": {
@@ -2296,11 +2296,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\TestChess\\TestChess.csproj",
+      "projectUniqueName": "C:\\Users\\andre\\source\\repos\\DigitalChess\\TestChess\\TestChess.csproj",
       "projectName": "TestChess",
-      "projectPath": "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\TestChess\\TestChess.csproj",
+      "projectPath": "C:\\Users\\andre\\source\\repos\\DigitalChess\\TestChess\\TestChess.csproj",
       "packagesPath": "C:\\Users\\andre\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\TestChess\\obj\\",
+      "outputPath": "C:\\Users\\andre\\source\\repos\\DigitalChess\\TestChess\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\andre\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -2318,8 +2318,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\ProfectA_DigitalChess\\ProjectA_DigitalChess.csproj": {
-              "projectPath": "C:\\Users\\andre\\source\\repos\\ProfectA_DigitalChess\\ProfectA_DigitalChess\\ProjectA_DigitalChess.csproj"
+            "C:\\Users\\andre\\source\\repos\\DigitalChess\\DigitalChess\\DigitalChess.csproj": {
+              "projectPath": "C:\\Users\\andre\\source\\repos\\DigitalChess\\DigitalChess\\DigitalChess.csproj"
             }
           }
         }
@@ -2334,7 +2334,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -2362,7 +2362,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

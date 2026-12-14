@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ProfectA_DigitalChess\ProjectA_DigitalChess.csproj" />
+    <ProjectReference Include="..\DigitalChess\DigitalChess.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
-using ProjectA_DigitalChess.Enums;
-using ProjectA_DigitalChess.Pieces;
+using DigitalChess.Enums;
+using DigitalChess.Pieces;
 
-namespace ProjectA_DigitalChess.Tests
+namespace DigitalChess.Tests
 {
 
     [TestClass]
@@ -28,6 +28,14 @@ namespace ProjectA_DigitalChess.Tests
 
             Assert.AreEqual(name, player.Name);
             Assert.AreEqual(color, player.Color);
+        }
+
+        [TestMethod]
+        [DataRow("")]
+        [DataRow("   ")]
+        public void Constructor_EmptyOrWhitespaceName_ThrowsArgumentException(string name)
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => new Player(name, PieceColor.White));
         }
 
         // ---------- CanControl ----------

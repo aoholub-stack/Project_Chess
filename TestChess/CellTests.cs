@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using ProjectA_DigitalChess.Enums;
-using ProjectA_DigitalChess.Pieces;
+using DigitalChess.Enums;
+using DigitalChess.Pieces;
 
-namespace ProjectA_DigitalChess.Tests
+namespace DigitalChess.Tests
 {
     [TestClass]
     public class CellTests

@@ -1,9 +1,9 @@
-﻿using ProjectA_DigitalChess.Enums;
+﻿using DigitalChess.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProjectA_DigitalChess.Tests
+namespace DigitalChess.Tests
 {
     [TestClass]
     public class LogicChessTests
@@ -537,14 +537,14 @@ namespace ProjectA_DigitalChess.Tests
         }
 
         [TestMethod]
-        public void GetDisplayText_AfterRejectedMove_MentionsAttemptedSquares()
+        public void GetDisplayText_AfterRejectedMove_ShowsCurrentPlayer()
         {
             Assert.IsFalse(game.TryMakeMove("e2", "e5"));
 
             string text = game.GetDisplayText();
 
-            StringAssert.Contains(text, "e2");
-            StringAssert.Contains(text, "e5");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(text));
+            StringAssert.Contains(text, "Alice");   // хід лишився за білими
         }
 
         [TestMethod]
@@ -563,6 +563,185 @@ namespace ProjectA_DigitalChess.Tests
             Play("e2e4");
 
             StringAssert.Contains(game.GetDisplayText(), "Bob");
+        }
+
+        // ---------- HasMoved ----------
+
+        [TestMethod]
+        public void TryMakeMove_AfterMove_MovedPieceHasMoved()
+        {
+            Play("e2e4");
+
+            Assert.IsTrue(At("e4").Piece!.HasMoved);
+            Assert.IsFalse(At("d2").Piece!.HasMoved);   // інші фігури не зачеплені
+        }
+
+        [TestMethod]
+        public void TryMakeMove_RejectedMove_PieceHasNotMoved()
+        {
+            IPiece pawn = At("e2").Piece!;
+
+            Assert.IsFalse(game.TryMakeMove("e2", "e5"));
+
+            Assert.IsFalse(pawn.HasMoved);
+        }
+
+        [TestMethod]
+        public void TryMakeMove_AfterLegalMoves_PiecesOfOpponentAreNotMarkedMoved()
+        {
+            Play("e2e4", "e7e5");
+
+            // перевірки шаху пробно переставляють фігури, але не мають залишати слідів
+            foreach (Cell cell in game.Board)
+            {
+                IPiece? piece = cell.Piece;
+                if (piece != null && piece.Type != PieceType.Pawn)
+                {
+                    Assert.IsFalse(piece.HasMoved);
+                }
+            }
+        }
+
+        [TestMethod]
+        public void TryMakeMove_Castling_MarksKingAndRookAsMoved()
+        {
+            Play("e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5");
+
+            Assert.IsTrue(game.TryMakeMove("e1", "g1"));
+
+            Assert.IsTrue(At("g1").Piece!.HasMoved);
+            Assert.IsTrue(At("f1").Piece!.HasMoved);
+        }
+
+        // ---------- Текст останнього ходу ----------
+
+        [TestMethod]
+        public void GetDisplayText_AfterCapture_ContainsCaptureNotation()
+        {
+            Play("e2e4", "d7d5", "e4d5");
+
+            StringAssert.Contains(game.GetDisplayText(), "e4xd5");
+        }
+
+        [TestMethod]
+        public void GetDisplayText_AfterCastling_ContainsCastlingNotation()
+        {
+            Play("e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5");
+            game.TryMakeMove("e1", "g1");
+
+            StringAssert.Contains(game.GetDisplayText(), "O-O");
+        }
+
+        // ---------- Захисні перевірки ----------
+
+        [TestMethod]
+        public void Constructor_NullWhitePlayer_ThrowsArgumentNullException()
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(() => new LogicChess(null!, black));
+        }
+
+        [TestMethod]
+        public void Constructor_NullBlackPlayer_ThrowsArgumentNullException()
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(() => new LogicChess(white, null!));
+        }
+
+        [TestMethod]
+        public void Constructor_SwappedColors_ThrowsArgumentException()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => new LogicChess(black, white));
+        }
+
+        [TestMethod]
+        public void Constructor_TwoWhitePlayers_ThrowsArgumentException()
+        {
+            Player other = new Player("Eve", PieceColor.White);
+
+            Assert.ThrowsExactly<ArgumentException>(() => new LogicChess(white, other));
+        }
+
+        [TestMethod]
+        public void StartGame_CalledTwice_ThrowsInvalidOperationException()
+        {
+            Assert.ThrowsExactly<InvalidOperationException>(() => game.StartGame());   // Setup вже розпочав партію
+        }
+
+        [TestMethod]
+        public void DeclareDraw_BeforeGameStarted_ThrowsInvalidOperationException()
+        {
+            LogicChess newGame = new LogicChess(white, black);
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => newGame.DeclareDraw());
+        }
+
+        [TestMethod]
+        public void DeclareDraw_AfterGameOver_ThrowsInvalidOperationException()
+        {
+            Play("f2f3", "e7e5", "g2g4", "d8h4");   // мат
+
+            Assert.ThrowsExactly<InvalidOperationException>(() => game.DeclareDraw());
+            Assert.AreEqual(GameStatus.Checkmate, game.Status);   // статус не перезаписано
+        }
+
+        // ---------- Текст завершення партії ----------
+
+        [TestMethod]
+        public void GetDisplayText_AfterCheckmate_ContainsWinnerNameAndStatus()
+        {
+            Play("f2f3", "e7e5", "g2g4", "d8h4");   // чорні (Bob) поставили мат
+
+            string text = game.GetDisplayText();
+
+            StringAssert.Contains(text, "Bob");
+            StringAssert.Contains(text, nameof(GameStatus.Checkmate));
+        }
+
+        [TestMethod]
+        public void GetDisplayText_AfterStalemate_ContainsStatus()
+        {
+            Play("e2e3", "a7a5", "d1h5", "a8a6", "h5a5", "h7h5", "h2h4", "a6h6",
+                 "a5c7", "f7f6", "c7d7", "e8f7", "d7b7", "d8d3", "b7b8", "d3h7",
+                 "b8c8", "f7g6", "c8e6");
+
+            StringAssert.Contains(game.GetDisplayText(), nameof(GameStatus.Stalemate));
+        }
+
+        [TestMethod]
+        public void GetDisplayText_AfterDraw_ContainsStatus()
+        {
+            game.DeclareDraw();
+
+            StringAssert.Contains(game.GetDisplayText(), nameof(GameStatus.Draw));
+        }
+
+        // ---------- Вид ходу в тексті ----------
+
+        [TestMethod]
+        public void GetDisplayText_AfterEnPassant_IsWrittenAsCapture()
+        {
+            Play("e2e4", "a7a6", "e4e5", "d7d5", "e5d6");
+
+            StringAssert.Contains(game.GetDisplayText(), "e5xd6");
+        }
+
+        [TestMethod]
+        public void GetDisplayText_AfterPromotionWithCapture_ContainsChosenPiece()
+        {
+            ReachPromotionSquare();
+
+            Assert.IsTrue(game.TryMakeMove("a7", "b8", PieceType.Knight));
+
+            StringAssert.Contains(game.GetDisplayText(), "a7xb8=N");
+        }
+
+        // ---------- Параметр promoteTo ----------
+
+        [TestMethod]
+        public void TryMakeMove_NonPromotionMoveWithPromoteTo_IgnoresIt()
+        {
+            Assert.IsTrue(game.TryMakeMove("e2", "e4", PieceType.King));
+
+            Assert.AreEqual(PieceType.Pawn, At("e4").Piece!.Type);
         }
     }
 }

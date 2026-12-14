@@ -1,7 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ProjectA_DigitalChess.Enums;
+using DigitalChess.Enums;
 
-namespace ProjectA_DigitalChess.Tests
+namespace DigitalChess.Tests
 {
     [DoNotParallelize]
     [TestClass]
@@ -281,6 +281,75 @@ namespace ProjectA_DigitalChess.Tests
 
             Assert.AreEqual(16, board.GetCellsWithPieces(PieceColor.White).Count);
             Assert.AreEqual(15, board.GetCellsWithPieces(PieceColor.Black).Count);
+        }
+
+        [TestMethod]
+        [DataRow("a1", "b3")]   // хід коня, не лінія
+        [DataRow("a1", "c2")]
+        public void IsPathClear_CellsNotOnOneLine_ThrowsArgumentException(string from, string to)
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => board.IsPathClear(At(from), At(to)));
+        }
+
+        [TestMethod]
+        public void GetCellByNotation_UppercaseLetter_ThrowsArgumentException()
+        {
+            Assert.ThrowsExactly<ArgumentException>(() => board.GetCellByNotation("E2"));
+        }
+
+        // ---------- Обхід (IEnumerable<Cell>) ----------
+
+        [TestMethod]
+        public void Enumeration_ReturnsSixtyFourCells()
+        {
+            int count = 0;
+            foreach (Cell cell in board)
+            {
+                count++;
+            }
+
+            Assert.AreEqual(Board.Size * Board.Size, count);
+        }
+
+        [TestMethod]
+        public void Enumeration_GoesRowByRowFromA1ToH8()
+        {
+            List<string> notations = new List<string>();
+            foreach (Cell cell in board)
+            {
+                notations.Add(cell.GetNotation());
+            }
+
+            Assert.AreEqual("a1", notations[0]);
+            Assert.AreEqual("b1", notations[1]);
+            Assert.AreEqual("a2", notations[8]);
+            Assert.AreEqual("h8", notations[63]);
+        }
+
+        [TestMethod]
+        public void Enumeration_ReturnsTheBoardsOwnCells()
+        {
+            int index = 0;
+            foreach (Cell cell in board)
+            {
+                Assert.AreSame(board.GetCellAt(index / Board.Size, index % Board.Size), cell);
+                index++;
+            }
+        }
+
+        [TestMethod]
+        public void Enumeration_ThroughNonGenericInterface_ReturnsSixtyFourCells()
+        {
+            System.Collections.IEnumerable cells = board;
+
+            int count = 0;
+            foreach (object item in cells)
+            {
+                Assert.IsInstanceOfType<Cell>(item);
+                count++;
+            }
+
+            Assert.AreEqual(64, count);
         }
     }
 }
