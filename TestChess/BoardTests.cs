@@ -351,5 +351,33 @@ namespace DigitalChess.Tests
 
             Assert.AreEqual(64, count);
         }
+
+        // ---------- GetCells (Predicate<Cell>) ----------
+
+        [TestMethod]
+        public void GetCells_PredicateByPieceType_ReturnsAllMatchingCells()
+        {
+            List<Cell> knights = board.GetCells(cell => cell.Piece?.Type == PieceType.Knight);
+
+            Assert.AreEqual(4, knights.Count);
+        }
+
+        [TestMethod]
+        public void GetCells_PredicateForEmptyCells_ReturnsThirtyTwoCells()
+        {
+            Assert.AreEqual(32, board.GetCells(cell => cell.IsEmpty).Count);
+        }
+
+        [TestMethod]
+        public void GetCells_PredicateAlwaysFalse_ReturnsEmptyList()
+        {
+            Assert.AreEqual(0, board.GetCells(cell => false).Count);
+        }
+
+        [TestMethod]
+        public void GetCells_NullPredicate_ThrowsArgumentNullException()
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(() => board.GetCells(null!));
+        }
     }
 }

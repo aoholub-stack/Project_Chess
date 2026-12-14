@@ -2,6 +2,7 @@
 
 namespace DigitalChess.Tests
 {
+    [DoNotParallelize]
     [TestClass]
     public class ProgramTests
     {
@@ -21,6 +22,12 @@ namespace DigitalChess.Tests
                 Assert.IsTrue(game.TryMakeMove(move.Substring(0, 2), move.Substring(2, 2)),
                     $"Move {move} must be legal");
             }
+        }
+
+        [TestInitialize]
+        public void ClearNotifications()
+        {
+            Program.TakeNotificationsText();
         }
 
         // ---------- TryParseMove ----------
@@ -219,6 +226,83 @@ namespace DigitalChess.Tests
             StringAssert.Contains(text, "Q\tQueen\t9\tFalse\tQ\n");
             StringAssert.Contains(text, "N\tKnight\t3\tTrue\tN\n");   // лише кінь перестрибує
             StringAssert.Contains(text, "P\tPawn\t1\tFalse\t-\n");    // у пішака немає літери в нотації
+        }
+
+        // ---------- Події партії та черга повідомлень ----------
+
+        [TestMethod]
+        public void Notifications_AfterMove_ContainMoveText()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+
+            Play(game, "e2e4");
+
+            StringAssert.Contains(Program.TakeNotificationsText(), "Move made: e2-e4");
+            Program.UnsubscribeFromGame(game);
+        }
+
+        [TestMethod]
+        public void Notifications_AfterCapture_ContainCapturedPiece()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+
+            Play(game, "e2e4", "d7d5", "e4d5");
+
+            string text = Program.TakeNotificationsText();
+            StringAssert.Contains(text, "Captured: Black Pawn");
+            StringAssert.Contains(text, "Move made: e4xd5");
+            Program.UnsubscribeFromGame(game);
+        }
+
+        [TestMethod]
+        public void Notifications_StatusUnchanged_HaveNoStatusLine()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+
+            Play(game, "e2e4");
+
+            Assert.IsFalse(Program.TakeNotificationsText().Contains("Status changed"));
+            Program.UnsubscribeFromGame(game);
+        }
+
+        [TestMethod]
+        public void Notifications_Checkmate_ContainStatusChange()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+
+            Play(game, "f2f3", "e7e5", "g2g4", "d8h4");
+
+            StringAssert.Contains(Program.TakeNotificationsText(), "Status changed: InProgress -> Checkmate");
+            Program.UnsubscribeFromGame(game);
+        }
+
+        [TestMethod]
+        public void TakeNotificationsText_SecondCall_ReturnsEmptyString()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+            Play(game, "e2e4");
+
+            Program.TakeNotificationsText();
+
+            Assert.AreEqual(string.Empty, Program.TakeNotificationsText());
+            Program.UnsubscribeFromGame(game);
+        }
+
+        [TestMethod]
+        public void UnsubscribeFromGame_AfterUnsubscribe_NoNotifications()
+        {
+            LogicChess game = CreateStartedGame();
+            Program.SubscribeToGame(game);
+            Program.UnsubscribeFromGame(game);
+
+            Play(game, "e2e4");
+
+            Assert.AreEqual(string.Empty, Program.TakeNotificationsText());
         }
     }
 }

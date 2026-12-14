@@ -3,6 +3,9 @@ using DigitalChess.Pieces;
 
 namespace DigitalChess
 {
+    // власний делегат: сигнатура обробника оновлення статусу партії
+    public delegate void StatusUpdatedHandler(GameStatus oldStatus, GameStatus newStatus);
+
     public class LogicChess : IPrintable
     {
         // агрегація: гравці створюються поза партією і лише передаються в неї
@@ -18,6 +21,9 @@ namespace DigitalChess
 
         // останній виконаний хід (для перевірки взяття на проході)
         private Move? lastMove;
+        public event Action<Move>? MoveMade;              // хід виконано
+        public event Action<Move>? PieceCaptured;         // знято фігуру (зокрема взяття на проході)
+        public event StatusUpdatedHandler? StatusUpdated; // статус партії оновлено
 
         public bool IsGameOver
         {
@@ -60,7 +66,7 @@ namespace DigitalChess
                 throw new InvalidOperationException("The game has already started.");
             }
 
-            Status = GameStatus.InProgress;
+            SetStatus(GameStatus.InProgress);
             CurrentPlayer = whitePlayer;
         }
 
@@ -72,8 +78,8 @@ namespace DigitalChess
                 throw new InvalidOperationException("A draw can only be declared during a game.");
             }
 
-            Status = GameStatus.Draw;
             lastMessage = "The game ended in a draw by agreement.";
+            SetStatus(GameStatus.Draw);
         }
 
         // Передає право ходу іншому гравцю
@@ -175,9 +181,13 @@ namespace DigitalChess
             if (IsPromotionMove(piece, toCell) &&
                 (promoteTo == PieceType.King || promoteTo == PieceType.Pawn))
                 return false;
-
             lastMove = ApplyMove(fromCell, toCell, promoteTo);
             SwitchPlayer();
+
+            if (lastMove.IsCapture)
+                PieceCaptured?.Invoke(lastMove);
+            MoveMade?.Invoke(lastMove);
+            
             UpdateStatus();
             return true;
         }
@@ -370,6 +380,13 @@ namespace DigitalChess
             return false;
         }
 
+        private void SetStatus(GameStatus newStatus)
+        {
+            GameStatus oldStatus = Status;
+            Status = newStatus;
+            StatusUpdated?.Invoke(oldStatus, newStatus);
+        }
+
         // викликається після SwitchPlayer: перевіряє гравця, чия тепер черга
         private void UpdateStatus()
         {
@@ -378,22 +395,25 @@ namespace DigitalChess
             bool hasMove = HasAnyLegalMove(color);
             Player previous = CurrentPlayer == whitePlayer ? blackPlayer : whitePlayer;
 
+            GameStatus newStatus;
             lastMessage = string.Empty;
 
             if (!hasMove && inCheck)
             {
-                Status = GameStatus.Checkmate;
+                newStatus = GameStatus.Checkmate;
                 lastMessage = $"Checkmate. {previous.Name} wins.";
             }
             else if (!hasMove)
             {
-                Status = GameStatus.Stalemate;
+                newStatus = GameStatus.Stalemate;
                 lastMessage = "Stalemate: there are no legal moves, but the king is not in check.";
             }
             else
             {
-                Status = inCheck ? GameStatus.Check : GameStatus.InProgress;
+                newStatus = inCheck ? GameStatus.Check : GameStatus.InProgress;
             }
+
+            SetStatus(newStatus);
         }
     }
 }

@@ -20,6 +20,12 @@ namespace DigitalChess
             MENU_PIECE_GUIDE, MENU_DECLARE_DRAW, MENU_EXIT
         };
 
+        // події партії не друкують самі: обробники лише додають повідомлення в чергу
+        private static readonly Queue<string> notifications = new Queue<string>();
+
+        // стандартний делегат Action<string>: єдина точка, через яку обробники передають повідомлення
+        private static readonly Action<string> notify = message => notifications.Enqueue(message);
+
         private static void Main(string[] args)
         {
             // кирилиця в тексті партії та в іменах гравців
@@ -31,6 +37,15 @@ namespace DigitalChess
             // партії ще немає: доступні лише початок гри та вихід
             LogicChess? game = null;
 
+            Dictionary<int, Action> menuActions = new Dictionary<int, Action>
+            {
+                [MENU_NEW_GAME] = () => game = StartNewGame(game),
+                [MENU_MAKE_MOVE] = () => MakeMove(game!),
+                [MENU_PLAYER_PIECES] = () => ShowPlayerPieces(game!),
+                [MENU_PIECE_GUIDE] = ShowPieceGuide,
+                [MENU_DECLARE_DRAW] = () => DeclareDraw(game!)
+            };
+
             while (true)
             {
                 Console.WriteLine();
@@ -38,6 +53,7 @@ namespace DigitalChess
                 {
                     Console.WriteLine(BuildGameScreenText(game));
                 }
+                Console.Write(TakeNotificationsText());
                 Console.Write(BuildMenuText(game));
 
                 int choice = SafeReadInt("Choose: ");
@@ -51,16 +67,7 @@ namespace DigitalChess
                     continue;
                 }
 
-                if (choice == MENU_NEW_GAME)
-                    game = StartNewGame(game);
-                else if (choice == MENU_MAKE_MOVE)
-                    MakeMove(game!);
-                else if (choice == MENU_PLAYER_PIECES)
-                    ShowPlayerPieces(game!);
-                else if (choice == MENU_PIECE_GUIDE)
-                    ShowPieceGuide();
-                else if (choice == MENU_DECLARE_DRAW)
-                    DeclareDraw(game!);
+                menuActions[choice]();
             }
 
             Console.WriteLine("Program closed.");
@@ -137,6 +144,10 @@ namespace DigitalChess
             {
                 return current;
             }
+            if (current != null)
+            {
+                UnsubscribeFromGame(current);
+            }
 
             string whiteName = ReadPlayerName("White player name: ");
             string blackName = ReadPlayerName("Black player name: ");
@@ -145,6 +156,7 @@ namespace DigitalChess
                 new Player(whiteName, PieceColor.White),
                 new Player(blackName, PieceColor.Black));
             game.StartGame();
+            SubscribeToGame(game);
 
             Console.WriteLine("Game started. White moves first.");
             return game;
@@ -246,9 +258,7 @@ namespace DigitalChess
                 return;
             }
 
-            if (game.TryMakeMove(from, to, promoteTo))
-                Console.WriteLine("Move made.");
-            else
+            if (!game.TryMakeMove(from, to, promoteTo))
                 Console.WriteLine("This move is not allowed.");
         }
 
@@ -317,17 +327,20 @@ namespace DigitalChess
             // Sort використовує IComparable<ChessPiece>: порядок за зростанням цінності
             pieces.Sort();
 
-            string text = $"{color} pieces by value (highest first):\n";
-            int material = 0;
+            Predicate<ChessPiece> countsAsMaterial = piece => piece.Type != PieceType.King;
 
+            string text = $"{color} pieces by value (highest first):\n";
+            
             for (int i = pieces.Count - 1; i >= 0; i--)
             {
                 ChessPiece piece = pieces[i];
                 text += $"{piece.GetDisplayText()} - {piece.Type}, value {piece.Value}\n";
+            }
 
-                // король умовно має найбільше значення й до матеріалу не входить
-                if (piece.Type != PieceType.King)
-                    material += piece.Value;
+            int material = 0;
+            foreach (ChessPiece piece in pieces.FindAll(countsAsMaterial))
+            {
+                material += piece.Value;
             }
 
             text += $"Total: {pieces.Count} piece(s), material without king: {material}\n";
@@ -345,7 +358,52 @@ namespace DigitalChess
             }
 
             game.DeclareDraw();
-            Console.WriteLine("The game ended in a draw.");
+        }
+
+        // ---- Обробка подій партії ----
+
+        private static void OnMoveMade(Move move)
+        {
+            notify($"Move made: {move.GetDisplayText()}");
+        }
+
+        private static void OnPieceCaptured(Move move)
+        {
+            notify($"Captured: {move.Captured!.Color} {move.Captured.Type}");
+        }
+
+        private static void OnStatusUpdated(GameStatus oldStatus, GameStatus newStatus)
+        {
+            // подія приходить при кожній перевірці, тому повідомляємо лише про справжню зміну
+            if (oldStatus != newStatus)
+            {
+                notify($"Status changed: {oldStatus} -> {newStatus}");
+            }
+        }
+
+        public static void SubscribeToGame(LogicChess game)
+        {
+            game.MoveMade += OnMoveMade;
+            game.PieceCaptured += OnPieceCaptured;
+            game.StatusUpdated += OnStatusUpdated;
+        }
+
+        public static void UnsubscribeFromGame(LogicChess game)
+        {
+            game.MoveMade -= OnMoveMade;
+            game.PieceCaptured -= OnPieceCaptured;
+            game.StatusUpdated -= OnStatusUpdated;
+        }
+
+        // Віддає накопичені повідомлення одним текстом і очищає чергу
+        public static string TakeNotificationsText()
+        {
+            string text = "";
+            while (notifications.Count > 0)
+            {
+                text += "> " + notifications.Dequeue() + "\n";
+            }
+            return text;
         }
 
         // ---- Введення ----

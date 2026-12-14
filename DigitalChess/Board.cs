@@ -116,18 +116,29 @@ namespace DigitalChess
             throw new InvalidOperationException("The king is not on the board.");
         }
 
+        // Повертає клітинки, які задовольняють умову (Predicate<Cell> — стандартний делегат)
+        public List<Cell> GetCells(Predicate<Cell> match)
+        {
+            if (match == null)
+            {
+                throw new ArgumentNullException(nameof(match));
+            }
+
+            List<Cell> result = new List<Cell>();
+            foreach (Cell cell in this)
+            {
+                if (match(cell))
+                {
+                    result.Add(cell);
+                }
+            }
+            return result;
+        }
+
         // Повертає список клітинок, на яких стоять фігури певного кольору
         public List<Cell> GetCellsWithPieces(PieceColor color)
         {
-            List<Cell> cellsWithPieces = new List<Cell>();
-            foreach (Cell cell in this)
-            {
-                if (cell.Piece?.Color == color)
-                {
-                    cellsWithPieces.Add(cell);
-                }
-            }
-            return cellsWithPieces;
+            return GetCells(cell => cell.Piece?.Color == color);
         }
 
         // обхід клітинок за рядками: від a1 до h8
@@ -151,41 +162,25 @@ namespace DigitalChess
         // метод для встановлення початкової позиції фігур на дошці
         private void SetupInitialPosition()
         {
-            //Func<PieceColor, IPiece>[] backRank =
-            //{
-            //    color => new Rook(color),   color => new Knight(color),
-            //    color => new Bishop(color), color => new Queen(color),
-            //    color => new King(color),   color => new Bishop(color),
-            //    color => new Knight(color), color => new Rook(color)
-            //};
-
-            //foreach (PieceColor color in Enum.GetValues<PieceColor>())
-            //{
-            //    int backRow = color == PieceColor.White ? 0 : 7;
-            //    int pawnRow = color == PieceColor.White ? 1 : 6;
-
-            //    for (int column = 0; column < Size; column++)
-            //    {
-            //        cells[backRow, column].Piece = backRank[column](color);
-            //        cells[pawnRow, column].Piece = new Pawn(color);
-            //    }
-            //}
+            // кожен елемент масиву — делегат-фабрика, що створює фігуру заданого кольору
+            Func<PieceColor, IPiece>[] backRank =
+            {
+                color => new Rook(color),   color => new Knight(color),
+                color => new Bishop(color), color => new Queen(color),
+                color => new King(color),   color => new Bishop(color),
+                color => new Knight(color), color => new Rook(color)
+            };
+            Func<PieceColor, IPiece> createPawn = color => new Pawn(color);
 
             foreach (PieceColor color in Enum.GetValues<PieceColor>())
             {
                 int backRow = color == PieceColor.White ? 0 : 7;
                 int pawnRow = color == PieceColor.White ? 1 : 6;
-                cells[backRow, 0].Piece = new Rook(color);
-                cells[backRow, 1].Piece = new Knight(color);
-                cells[backRow, 2].Piece = new Bishop(color);
-                cells[backRow, 3].Piece = new Queen(color);
-                cells[backRow, 4].Piece = new King(color);
-                cells[backRow, 5].Piece = new Bishop(color);
-                cells[backRow, 6].Piece = new Knight(color);
-                cells[backRow, 7].Piece = new Rook(color);
+
                 for (int column = 0; column < Size; column++)
                 {
-                    cells[pawnRow, column].Piece = new Pawn(color);
+                    cells[backRow, column].Piece = backRank[column](color);
+                    cells[pawnRow, column].Piece = createPawn(color);
                 }
             }
         }

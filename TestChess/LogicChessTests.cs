@@ -743,5 +743,146 @@ namespace DigitalChess.Tests
 
             Assert.AreEqual(PieceType.Pawn, At("e4").Piece!.Type);
         }
+
+        // ---------- Події ----------
+
+        [TestMethod]
+        public void MoveMade_AfterLegalMove_IsRaisedWithThisMove()
+        {
+            Move? received = null;
+            game.MoveMade += move => received = move;
+
+            Play("e2e4");
+
+            Assert.IsNotNull(received);
+            Assert.AreEqual("e2-e4", received.GetDisplayText());
+        }
+
+        [TestMethod]
+        public void MoveMade_RejectedMove_IsNotRaised()
+        {
+            bool raised = false;
+            game.MoveMade += move => raised = true;
+
+            Assert.IsFalse(game.TryMakeMove("e2", "e5"));
+
+            Assert.IsFalse(raised);
+        }
+
+        [TestMethod]
+        public void PieceCaptured_AfterCapture_IsRaisedWithCapturedPiece()
+        {
+            Play("e2e4", "d7d5");
+            Move? received = null;
+            game.PieceCaptured += move => received = move;
+
+            Play("e4d5");
+
+            Assert.IsNotNull(received);
+            Assert.AreEqual(PieceType.Pawn, received.Captured!.Type);
+            Assert.AreEqual(PieceColor.Black, received.Captured.Color);
+        }
+
+        [TestMethod]
+        public void PieceCaptured_NormalMove_IsNotRaised()
+        {
+            bool raised = false;
+            game.PieceCaptured += move => raised = true;
+
+            Play("e2e4");
+
+            Assert.IsFalse(raised);
+        }
+
+        [TestMethod]
+        public void PieceCaptured_EnPassant_IsRaised()
+        {
+            Play("e2e4", "a7a6", "e4e5", "d7d5");
+            Move? received = null;
+            game.PieceCaptured += move => received = move;
+
+            Play("e5d6");
+
+            Assert.IsNotNull(received);
+            Assert.AreEqual(MoveKind.EnPassant, received.Kind);
+        }
+
+        [TestMethod]
+        public void StatusUpdated_MoveGivingCheck_ReportsOldAndNewStatus()
+        {
+            GameStatus oldStatus = GameStatus.NotStarted;
+            GameStatus newStatus = GameStatus.NotStarted;
+            Play("e2e4", "d7d5");
+            game.StatusUpdated += (o, n) => { oldStatus = o; newStatus = n; };
+
+            Play("f1b5");
+
+            Assert.AreEqual(GameStatus.InProgress, oldStatus);
+            Assert.AreEqual(GameStatus.Check, newStatus);
+        }
+
+        [TestMethod]
+        public void StatusUpdated_StatusUnchanged_IsStillRaised()
+        {
+            int count = 0;
+            game.StatusUpdated += (o, n) => count++;
+
+            Play("e2e4", "e7e5");
+
+            Assert.AreEqual(2, count);   // подія спрацьовує після кожного ходу, навіть без зміни статусу
+        }
+
+        [TestMethod]
+        public void StatusUpdated_StartGame_ReportsNotStartedToInProgress()
+        {
+            LogicChess newGame = new LogicChess(white, black);
+            GameStatus oldStatus = GameStatus.Draw;
+            GameStatus newStatus = GameStatus.Draw;
+            newGame.StatusUpdated += (o, n) => { oldStatus = o; newStatus = n; };
+
+            newGame.StartGame();
+
+            Assert.AreEqual(GameStatus.NotStarted, oldStatus);
+            Assert.AreEqual(GameStatus.InProgress, newStatus);
+        }
+
+        [TestMethod]
+        public void StatusUpdated_DeclareDraw_HandlerAlreadySeesDrawMessage()
+        {
+            string text = string.Empty;
+            game.StatusUpdated += (o, n) => text = game.GetDisplayText();
+
+            game.DeclareDraw();
+
+            StringAssert.Contains(text, "draw by agreement");   // lastMessage готовий до виклику події
+        }
+
+        [TestMethod]
+        public void Events_AfterCapturingMove_AreRaisedInDocumentedOrder()
+        {
+            Play("e2e4", "d7d5");
+            List<string> order = new List<string>();
+            game.PieceCaptured += move => order.Add("captured");
+            game.MoveMade += move => order.Add("move");
+            game.StatusUpdated += (o, n) => order.Add("status");
+
+            Play("e4d5");
+
+            CollectionAssert.AreEqual(new[] { "captured", "move", "status" }, order);
+        }
+
+        [TestMethod]
+        public void Events_AfterUnsubscribe_HandlerIsNotCalled()
+        {
+            int count = 0;
+            Action<Move> handler = move => count++;
+            game.MoveMade += handler;
+            Play("e2e4");
+
+            game.MoveMade -= handler;
+            Play("e7e5");
+
+            Assert.AreEqual(1, count);
+        }
     }
 }
